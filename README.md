@@ -1,66 +1,40 @@
 # RIFAT SHADOW MOD MENU
 
-Minecraft Bedrock Android-এর জন্য Purple/Black Floating Utility Menu এবং
-নিজস্ব Bedrock Dedicated Server-এর জন্য অনুমতিনির্ভর integration project।
+Minecraft Bedrock Android-এর জন্য Purple/Black Floating Utility Menu project।
 
-## Android APK
-- Draggable floating R button এবং categorized menu
-- HOME, PLAYER, MOVEMENT, VISUAL, TELEPORT, SERVER, SETTINGS tabs
-- বর্তমানে gameplay toggles placeholder; এগুলো Minecraft-এ বাস্তব প্রভাব ফেলে না
-- Build: GitHub Actions-এর `RIFAT-SHADOW-MOD-MENU-debug` artifact
+## বর্তমানে বাস্তবে চালু থাকা অংশ
+- Android overlay permission দেওয়া থাকলে Floating R button দেখায়।
+- R button drag করে সরানো যায়।
+- Floating button-এর অবস্থান Android app preferences-এ স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়।
+- R button tap করলে menu খোলে/বন্ধ হয়।
+- Menu-তে বর্তমানে কার্যকর local app feature-গুলোর তথ্য দেখানো হয়।
+- MainActivity থেকে Termux backend-এর `GET /health` পরীক্ষা করা যায়।
+- MainActivity থেকে authenticated `player_status` test request queue করা যায়।
 
-## Termux Backend foundation
+## বর্তমানে যা নেই
+- Minecraft-এর আসল player health, inventory বা coordinates পড়া।
+- Minecraft item store/withdraw বা death-এর পর item restore।
+- God Mode, Flight, Speed, Auto Heal, Teleport, X-Ray বা অন্য gameplay modification।
+- Compass, Ping monitor, Resource Pack import/activation বা Fullbright implementation।
+- অন্য server-এর permission, operator status বা anti-cheat পরিবর্তন।
+
+এই unsupported/placeholder feature-গুলো APK menu থেকে সরানো হয়েছে; এগুলোকে কার্যকর বলে দেখানো হয় না।
+
+## Backend foundation
 `backend/`-এ Python standard-library API broker আছে:
-- APK token দিয়ে command queue-তে অনুরোধ পাঠায়
-- BDS token দিয়ে অনুমোদিত server add-on queued request poll করে
-- BDS add-on result ফেরত দিতে পারে
-- SQLite-এ queue রাখা হয়
-- Action allowlist আছে; backend shell command execute করে না
+- `GET /health` service health জানায়।
+- APK token দিয়ে শুধু `player_status` test request queue করা যায়।
+- BDS token দিয়ে server add-on queue poll করতে পারে; তবে এই repository-তে compatible gameplay add-on নেই।
+- Backend shell command চালায় না এবং নিজে Minecraft পরিবর্তন করে না।
 
 Setup এবং API details: [backend/README.md](backend/README.md)
 
-## Important security and compatibility notes
-- এই project কোনো অন্য World-এর operator/admin permission বা anti-cheat bypass করে না।
-- God Mode, Flight, Speed, Jump Boost, Teleport, Auto Heal ইত্যাদি কেবল নিজের
-  World/Server-এ server-side permission/configuration দিয়ে অনুমোদিত হলে কার্যকর হবে।
-- অন্যের World-এ server add-on বা অনুমোদন না থাকলে server-authoritative gameplay
-  পরিবর্তন করা যাবে না।
-- Zoom, Fullbright, X-Ray-এর মতো visual feature আলাদা client-side implementation
-  বা compatible resource pack চাইতে পারে।
-- Backend foundation তৈরি হয়েছে, কিন্তু APK ↔ Backend integration এবং BDS Script
-  API add-on এখনো সম্পূর্ণ হয়নি। কোনো feature বাস্তবে যুক্ত না হওয়া পর্যন্ত
-  সেটিকে working feature বলা যাবে না।
+## Security and compatibility
+- অন্যের World/Server-এ operator/admin permission বা anti-cheat bypass করা হয় না।
+- Server-authoritative gameplay এবং আসল item storage-এর জন্য server owner-এর অনুমোদিত integration প্রয়োজন।
+- Backend health check সফল হওয়া মানে Minecraft connected বা gameplay control active—এমন নয়।
+- Local HTTP শুধু loopback-এর জন্য; remote backend হলে HTTPS ব্যবহার করতে হবে।
+- কোনো feature বাস্তবে implement ও test না হওয়া পর্যন্ত সেটিকে working feature বলা যাবে না।
 
-## Totem and Shadow Storage scope
-- Totem Mode uses the normal Minecraft Totem of Undying mechanic; it does not create unlimited totems or bypass server-authoritative death rules.
-- Shadow Storage menu entries are UI placeholders until a compatible world/server storage integration is implemented. The app must not claim items were stored or withdrawn without server confirmation.
-
-## Project phases
-1. Android floating menu UI
-2. Client-side visual utilities (যেখানে Bedrock Android সমর্থন করে)
-3. Termux API broker
-4. BDS add-on with server-side permission checks
-5. APK/backend/server integration and testing
-
-## Android ↔ Backend connection (initial implementation)
-- The app now has a backend URL field (defaults to `http://127.0.0.1:8787`).
-- **TEST BACKEND CONNECTION** calls `GET /health`.
-- **SEND PLAYER STATUS TEST** submits an authenticated `player_status` request using the APK token entered for that session.
-- The backend URL is saved locally; the APK token is not persisted.
-- A queued request is not a completed Minecraft action. A Bedrock server add-on is still required.
-- Local HTTP is permitted only for loopback addresses. Use HTTPS for a remote backend.
-
-See [API documentation](docs/API.md).
-
-
-## Shadow Storage item blueprint
-The Android STORAGE tab lists a proposed survival kit:
-- Netherite armor set: Protection IV, Unbreaking III, Mending
-- Purple/black custom armor appearance (resource-pack cosmetic)
-- Netherite sword: Sharpness V, Looting III, Fire Aspect II, Unbreaking III, Mending
-- Elytra: Unbreaking III, Mending
-- One vanilla Totem of Undying
-- Flint and Steel (Minecraft lighter); enchantment compatibility depends on Bedrock version
-- Auto Heal is a player/server feature, not an item enchantment
-
-This is a blueprint only. It does not create, store, or transfer items. Real item delivery/storage needs a compatible Behavior Pack installed in a world/server where the owner has enabled the required permissions. Mending repairs gear using XP; it does not heal player health.
+## Build
+GitHub Actions workflow `.github/workflows/build.yml` থেকে Debug APK build হয়।
