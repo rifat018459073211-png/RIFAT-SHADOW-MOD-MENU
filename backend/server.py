@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""RIFAT SHADOW MOD MENU - minimal authenticated command broker.
+"""RIFAT SHADOW MOD MENU - minimal authenticated status-test broker.
 
 This service never executes shell commands or modifies Minecraft directly.
-A separately installed, authorized Bedrock server add-on must poll the queue
-and decide whether a requested action is permitted in that world.
+The current Android client only submits a player_status test request.
 """
 import hashlib
 import hmac
@@ -23,10 +22,7 @@ PORT = int(os.environ.get("SHADOW_PORT", "8787"))
 APK_TOKEN = os.environ.get("SHADOW_APK_TOKEN", "")
 BDS_TOKEN = os.environ.get("SHADOW_BDS_TOKEN", "")
 MAX_BODY = 16 * 1024
-ALLOWED_ACTIONS = {
-    "player_status", "set_effect", "set_flight", "safe_teleport",
-    "auto_heal", "get_coordinates", "get_world_info"
-}
+ALLOWED_ACTIONS = {"player_status"}
 
 
 def connect_db():
@@ -58,7 +54,7 @@ def valid_token(header, expected):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "RifatShadowBackend/0.1"
+    server_version = "RifatShadowBackend/0.2"
 
     def log_message(self, fmt, *args):
         print("%s - %s" % (self.address_string(), fmt % args))
