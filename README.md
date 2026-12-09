@@ -51,3 +51,16 @@ Setup এবং API details: [backend/README.md](backend/README.md)
 - Local HTTP is permitted only for loopback addresses. Use HTTPS for a remote backend.
 
 See [API documentation](docs/API.md).
+
+
+## Shadow Storage item blueprint
+The Android STORAGE tab lists a proposed survival kit:
+- Netherite armor set: Protection IV, Unbreaking III, Mending
+- Purple/black custom armor appearance (resource-pack cosmetic)
+- Netherite sword: Sharpness V, Looting III, Fire Aspect II, Unbreaking III, Mending
+- Elytra: Unbreaking III, Mending
+- One vanilla Totem of Undying
+- Flint and Steel (Minecraft lighter); enchantment compatibility depends on Bedrock version
+- Auto Heal is a player/server feature, not an item enchantment
+
+This is a blueprint only. It does not create, store, or transfer items. Real item delivery/storage needs a compatible Behavior Pack installed in a world/server where the owner has enabled the required permissions. Mending repairs gear using XP; it does not heal player health.

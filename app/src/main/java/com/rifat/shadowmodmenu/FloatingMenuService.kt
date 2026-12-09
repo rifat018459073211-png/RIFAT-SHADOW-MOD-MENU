@@ -37,6 +37,18 @@ class FloatingMenuService : Service() {
 
     private data class MenuFeature(val name: String, val category: String, val note: String)
 
+    private data class StorageItem(val name: String, val enchantments: String, val note: String)
+
+    private val storageItems = listOf(
+        StorageItem("Netherite Armor Set", "Protection IV • Unbreaking III • Mending", "Helmet, Chestplate, Leggings ও Boots — আসল item server/world integration ছাড়া পাওয়া যাবে না।"),
+        StorageItem("Custom Royal Armor", "Cosmetic Resource Pack", "Purple/Black royal design — এটি চেহারা বদলাবে, armor stats নয়।"),
+        StorageItem("Netherite Sword", "Sharpness V • Looting III • Fire Aspect II • Unbreaking III • Mending", "Enchanted sword kit blueprint; server permission প্রয়োজন।"),
+        StorageItem("Elytra", "Unbreaking III • Mending", "স্বাভাবিক Elytra; উড়তে game rules ও স্বাভাবিক mechanics লাগবে।"),
+        StorageItem("Totem of Undying", "Vanilla item", "আসল Totem-এর স্বাভাবিক নিয়মে কাজ করবে।"),
+        StorageItem("Flint and Steel", "Unbreaking III • Mending (যেখানে supported)", "Minecraft-এর lighter; enchantment compatibility version অনুযায়ী যাচাই করতে হবে।"),
+        StorageItem("Auto Heal", "Item enchantment নয়", "এটি player feature; কেবল অনুমোদিত world/server integration দিয়ে কাজ করবে।")
+    )
+
     private val features = listOf(
         MenuFeature("God Mode", "PLAYER", "নিজস্ব সার্ভারের Admin অনুমতি প্রয়োজন"),
         MenuFeature("Totem Mode", "PLAYER", "Vanilla Totem of Undying ব্যবহার; হাতে আসল Totem ও game rules প্রয়োজন—অসীম Totem নয়"),
@@ -264,6 +276,13 @@ class FloatingMenuService : Service() {
     private fun rebuildFeatureList() {
         if (!::featureList.isInitialized) return
         featureList.removeAllViews()
+        if (selectedCategory == "STORAGE") {
+            featureList.addView(makeInfoRow("SHADOW STORAGE • ITEM BLUEPRINT"))
+            featureList.addView(makeInfoRow("নিচের তালিকা এখন প্রস্তুতিমূলক তালিকা। Server/World add-on যুক্ত না হওয়া পর্যন্ত কোনো item স্বয়ংক্রিয়ভাবে জমা বা inventory-তে যাবে না।"))
+            storageItems.forEach { item -> featureList.addView(makeStorageItemRow(item)) }
+            return
+        }
+
         val visible = if (selectedCategory == "SETTINGS") {
             listOf("Connection settings will be added in the server integration phase.")
         } else {
@@ -280,6 +299,37 @@ class FloatingMenuService : Service() {
             }
         }
         if (visible.isEmpty()) featureList.addView(makeInfoRow("এই বিভাগে কোনো ফিচার নেই।"))
+    }
+
+    private fun makeStorageItemRow(item: StorageItem): View {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(14, 12, 14, 12)
+            setBackgroundColor(Color.parseColor("#30263D"))
+        }
+        card.addView(TextView(this).apply {
+            text = item.name
+            textSize = 15f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+        })
+        card.addView(TextView(this).apply {
+            text = item.enchantments
+            textSize = 11f
+            setTextColor(Color.parseColor("#D7B5FF"))
+            setPadding(0, 5, 0, 3)
+        })
+        card.addView(TextView(this).apply {
+            text = item.note
+            textSize = 10f
+            setTextColor(Color.parseColor("#B9AFC5"))
+        })
+        val params = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        params.setMargins(0, 0, 0, 8)
+        card.layoutParams = params
+        return card
     }
 
     private fun makeFeatureRow(name: String, note: String): View {
