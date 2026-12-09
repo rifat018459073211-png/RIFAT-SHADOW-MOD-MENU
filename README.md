@@ -31,6 +31,10 @@ Setup এবং API details: [backend/README.md](backend/README.md)
   API add-on এখনো সম্পূর্ণ হয়নি। কোনো feature বাস্তবে যুক্ত না হওয়া পর্যন্ত
   সেটিকে working feature বলা যাবে না।
 
+## Totem and Shadow Storage scope
+- Totem Mode uses the normal Minecraft Totem of Undying mechanic; it does not create unlimited totems or bypass server-authoritative death rules.
+- Shadow Storage menu entries are UI placeholders until a compatible world/server storage integration is implemented. The app must not claim items were stored or withdrawn without server confirmation.
+
 ## Project phases
 1. Android floating menu UI
 2. Client-side visual utilities (যেখানে Bedrock Android সমর্থন করে)
