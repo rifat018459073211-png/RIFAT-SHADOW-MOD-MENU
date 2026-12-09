@@ -39,6 +39,7 @@ class FloatingMenuService : Service() {
 
     private val features = listOf(
         MenuFeature("God Mode", "PLAYER", "নিজস্ব সার্ভারের Admin অনুমতি প্রয়োজন"),
+        MenuFeature("Totem Mode", "PLAYER", "Vanilla Totem of Undying ব্যবহার; হাতে আসল Totem ও game rules প্রয়োজন—অসীম Totem নয়"),
         MenuFeature("Auto Heal", "PLAYER", "নিজস্ব সার্ভারের অনুমতি প্রয়োজন"),
         MenuFeature("Player Status", "PLAYER", "সার্ভার সংযোগ প্রয়োজন"),
         MenuFeature("Speed Mode", "MOVEMENT", "সার্ভার-সমর্থিত Player Effect"),
@@ -65,7 +66,11 @@ class FloatingMenuService : Service() {
         MenuFeature("Netherite Armor Set", "GEAR", "Armor item পেতে World inventory বা server permission লাগবে"),
         MenuFeature("Armor & Elytra Showcase", "GEAR", "Cosmetic preview; inventory-তে item যোগ করে না"),
         MenuFeature("Elytra Flight", "GEAR", "Elytra item ও স্বাভাবিক gameplay rules প্রয়োজন"),
-        MenuFeature("Flying Mode", "GEAR", "Creative/অনুমোদিত server flight ছাড়া চালু হবে না")
+        MenuFeature("Flying Mode", "GEAR", "Creative/অনুমোদিত server flight ছাড়া চালু হবে না"),
+        MenuFeature("Open Shadow Storage", "STORAGE", "Storage screen এখন UI preview; আসল item transfer integration বাকি"),
+        MenuFeature("Store Inventory Items", "STORAGE", "World/Server-backed storage সংযোগ ছাড়া item সরানো হবে না"),
+        MenuFeature("Withdraw Stored Items", "STORAGE", "অনুমোদিত storage থেকে item ফেরত আনার ব্যবস্থা"),
+        MenuFeature("Storage Capacity", "STORAGE", "সার্ভার storage যুক্ত হলে capacity দেখাবে")
     )
 
     override fun onCreate() {
@@ -182,7 +187,7 @@ class FloatingMenuService : Service() {
             isHorizontalScrollBarEnabled = false
         }
         val categoryRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val categories = listOf("HOME", "PLAYER", "MOVEMENT", "VISUAL", "PACKS", "GEAR", "TELEPORT", "SERVER", "SETTINGS")
+        val categories = listOf("HOME", "PLAYER", "MOVEMENT", "VISUAL", "PACKS", "GEAR", "STORAGE", "TELEPORT", "SERVER", "SETTINGS")
         categories.forEach { category ->
             val tab = TextView(this).apply {
                 text = category
