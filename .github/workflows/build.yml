@@ -18,7 +18,7 @@ jobs:
           java-version: '17'
 
       - name: Setup Gradle Wrapper
-        run: gradle wrapper --gradle-version 8.5
+        run: gradle wrapper --gradle-version 8.7
 
       - name: Build Debug APK
         run: ./gradlew assembleDebug
