@@ -37,3 +37,13 @@ Setup এবং API details: [backend/README.md](backend/README.md)
 3. Termux API broker
 4. BDS add-on with server-side permission checks
 5. APK/backend/server integration and testing
+
+## Android ↔ Backend connection (initial implementation)
+- The app now has a backend URL field (defaults to `http://127.0.0.1:8787`).
+- **TEST BACKEND CONNECTION** calls `GET /health`.
+- **SEND PLAYER STATUS TEST** submits an authenticated `player_status` request using the APK token entered for that session.
+- The backend URL is saved locally; the APK token is not persisted.
+- A queued request is not a completed Minecraft action. A Bedrock server add-on is still required.
+- Local HTTP is permitted only for loopback addresses. Use HTTPS for a remote backend.
+
+See [API documentation](docs/API.md).
