@@ -19,9 +19,7 @@ import android.widget.Button
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.Switch
 import android.widget.TextView
-import android.widget.Toast
 
 class FloatingMenuService : Service() {
 
@@ -34,56 +32,6 @@ class FloatingMenuService : Service() {
 
     private var layoutParamsButton: WindowManager.LayoutParams? = null
     private var layoutParamsMenu: WindowManager.LayoutParams? = null
-
-    private data class MenuFeature(val name: String, val category: String, val note: String)
-
-    private data class StorageItem(val name: String, val enchantments: String, val note: String)
-
-    private val storageItems = listOf(
-        StorageItem("Netherite Armor Set", "Protection IV • Unbreaking III • Mending", "Helmet, Chestplate, Leggings ও Boots — আসল item server/world integration ছাড়া পাওয়া যাবে না।"),
-        StorageItem("Custom Royal Armor", "Cosmetic Resource Pack", "Purple/Black royal design — এটি চেহারা বদলাবে, armor stats নয়।"),
-        StorageItem("Netherite Sword", "Sharpness V • Looting III • Fire Aspect II • Unbreaking III • Mending", "Enchanted sword kit blueprint; server permission প্রয়োজন।"),
-        StorageItem("Elytra", "Unbreaking III • Mending", "স্বাভাবিক Elytra; উড়তে game rules ও স্বাভাবিক mechanics লাগবে।"),
-        StorageItem("Totem of Undying", "Vanilla item", "আসল Totem-এর স্বাভাবিক নিয়মে কাজ করবে।"),
-        StorageItem("Flint and Steel", "Unbreaking III • Mending (যেখানে supported)", "Minecraft-এর lighter; enchantment compatibility version অনুযায়ী যাচাই করতে হবে।"),
-        StorageItem("Auto Heal", "Item enchantment নয়", "এটি player feature; কেবল অনুমোদিত world/server integration দিয়ে কাজ করবে।")
-    )
-
-    private val features = listOf(
-        MenuFeature("God Mode", "PLAYER", "নিজস্ব সার্ভারের Admin অনুমতি প্রয়োজন"),
-        MenuFeature("Totem Mode", "PLAYER", "Vanilla Totem of Undying ব্যবহার; হাতে আসল Totem ও game rules প্রয়োজন—অসীম Totem নয়"),
-        MenuFeature("Auto Heal", "PLAYER", "নিজস্ব সার্ভারের অনুমতি প্রয়োজন"),
-        MenuFeature("Player Status", "PLAYER", "সার্ভার সংযোগ প্রয়োজন"),
-        MenuFeature("Speed Mode", "MOVEMENT", "সার্ভার-সমর্থিত Player Effect"),
-        MenuFeature("Flying Mode", "MOVEMENT", "নিজস্ব সার্ভারে অনুমোদিত Flight"),
-        MenuFeature("Jump Boost", "MOVEMENT", "সার্ভার-সমর্থিত Player Effect"),
-        MenuFeature("Safe Teleport", "TELEPORT", "Admin অনুমতি প্রয়োজন"),
-        MenuFeature("Emergency Return", "TELEPORT", "Safe Spawn কনফিগার করতে হবে"),
-        MenuFeature("X-Ray / Debug View", "VISUAL", "Resource Pack বা Debug Support প্রয়োজন"),
-        MenuFeature("Night Vision", "VISUAL", "সার্ভার-সমর্থিত Effect"),
-        MenuFeature("Fullbright", "VISUAL", "ক্লায়েন্ট-সাইড সীমাবদ্ধতা আছে"),
-        MenuFeature("Zoom", "VISUAL", "ক্লায়েন্ট-সাইড বাস্তবায়ন প্রয়োজন"),
-        MenuFeature("Coordinates", "HOME", "সার্ভার সংযোগের পর তথ্য দেখাবে"),
-        MenuFeature("Compass", "HOME", "পরবর্তী ধাপে যুক্ত হবে"),
-        MenuFeature("Time & Weather", "HOME", "সার্ভার সংযোগের পর তথ্য দেখাবে"),
-        MenuFeature("Effect Manager", "PLAYER", "Admin অনুমতি প্রয়োজন"),
-        MenuFeature("Quick Commands", "SERVER", "অনুমোদিত কমান্ড בלבד"),
-        MenuFeature("Admin Tools", "SERVER", "Admin অনুমতি প্রয়োজন"),
-        MenuFeature("Resource Pack Manager", "PACKS", "Minecraft Settings থেকে compatible pack নির্বাচন করতে হবে"),
-        MenuFeature("Classic Texture Pack", "PACKS", "ক্লায়েন্টে pack import ও activate করতে হবে"),
-        MenuFeature("HD / Realistic Texture Pack", "PACKS", "ডিভাইস ও Bedrock version অনুযায়ী compatible pack"),
-        MenuFeature("Clear Water / Better Sky Pack", "PACKS", "Resource Pack দিয়ে visual পরিবর্তন"),
-        MenuFeature("Elytra Wing Texture", "PACKS", "শুধু Elytra-এর চেহারা বদলায়; উড়ার ক্ষমতা দেয় না"),
-        MenuFeature("Diamond Armor Set", "GEAR", "Armor item পেতে World inventory বা server permission লাগবে"),
-        MenuFeature("Netherite Armor Set", "GEAR", "Armor item পেতে World inventory বা server permission লাগবে"),
-        MenuFeature("Armor & Elytra Showcase", "GEAR", "Cosmetic preview; inventory-তে item যোগ করে না"),
-        MenuFeature("Elytra Flight", "GEAR", "Elytra item ও স্বাভাবিক gameplay rules প্রয়োজন"),
-        MenuFeature("Flying Mode", "GEAR", "Creative/অনুমোদিত server flight ছাড়া চালু হবে না"),
-        MenuFeature("Open Shadow Storage", "STORAGE", "Storage screen এখন UI preview; আসল item transfer integration বাকি"),
-        MenuFeature("Store Inventory Items", "STORAGE", "World/Server-backed storage সংযোগ ছাড়া item সরানো হবে না"),
-        MenuFeature("Withdraw Stored Items", "STORAGE", "অনুমোদিত storage থেকে item ফেরত আনার ব্যবস্থা"),
-        MenuFeature("Storage Capacity", "STORAGE", "সার্ভার storage যুক্ত হলে capacity দেখাবে")
-    )
 
     override fun onCreate() {
         super.onCreate()
@@ -178,50 +126,31 @@ class FloatingMenuService : Service() {
             setPadding(18, 18, 18, 18)
         }
 
-        val title = TextView(this).apply {
+        root.addView(TextView(this).apply {
             text = "RIFAT SHADOW MENU"
             setTextColor(Color.parseColor("#D7B5FF"))
             textSize = 19f
             typeface = Typeface.DEFAULT_BOLD
             setPadding(4, 4, 4, 6)
-        }
-        root.addView(title)
+        })
 
-        val status = TextView(this).apply {
-            text = "SERVER: NOT CONNECTED  •  FEATURES NOT ACTIVE"
+        root.addView(TextView(this).apply {
+            text = "LOCAL APP FEATURES ONLY"
             setTextColor(Color.parseColor("#FFCC80"))
             textSize = 10f
             setPadding(4, 0, 4, 12)
-        }
-        root.addView(status)
+        })
 
-        val categoryScroll = HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-        }
+        val categoryScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
         val categoryRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val categories = listOf("HOME", "PLAYER", "MOVEMENT", "VISUAL", "PACKS", "GEAR", "STORAGE", "TELEPORT", "SERVER", "SETTINGS")
+        val categories = listOf("HOME", "SETTINGS")
         categories.forEach { category ->
-            val tab = TextView(this).apply {
-                text = category
-                textSize = 11f
-                typeface = Typeface.DEFAULT_BOLD
-                setTextColor(Color.WHITE)
-                setPadding(13, 11, 13, 11)
-                setBackgroundColor(if (category == selectedCategory) Color.parseColor("#6A0DAD") else Color.parseColor("#30263D"))
-                setOnClickListener {
-                    selectedCategory = category
-                    rebuildFeatureList()
-                    createMenuViewRefreshTabs(categoryRow, categories)
-                }
-            }
-            categoryRow.addView(tab)
+            categoryRow.addView(makeCategoryTab(category, categoryRow, categories))
         }
         categoryScroll.addView(categoryRow)
         root.addView(categoryScroll)
 
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-        }
+        val scroll = ScrollView(this).apply { isFillViewport = true }
         featureList = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, 10, 0, 8)
@@ -231,13 +160,12 @@ class FloatingMenuService : Service() {
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
         ))
 
-        val close = Button(this).apply {
+        root.addView(Button(this).apply {
             text = "CLOSE MENU"
             setTextColor(Color.WHITE)
             setBackgroundColor(Color.parseColor("#6A0DAD"))
             setOnClickListener { hideMenu() }
-        }
-        root.addView(close)
+        })
 
         menuView = root
         layoutParamsMenu = WindowManager.LayoutParams(
@@ -253,138 +181,51 @@ class FloatingMenuService : Service() {
         rebuildFeatureList()
     }
 
-    private fun createMenuViewRefreshTabs(row: LinearLayout, categories: List<String>) {
-        row.removeAllViews()
-        categories.forEach { category ->
-            val tab = TextView(this).apply {
-                text = category
-                textSize = 11f
-                typeface = Typeface.DEFAULT_BOLD
-                setTextColor(Color.WHITE)
-                setPadding(13, 11, 13, 11)
-                setBackgroundColor(if (category == selectedCategory) Color.parseColor("#6A0DAD") else Color.parseColor("#30263D"))
-                setOnClickListener {
-                    selectedCategory = category
-                    rebuildFeatureList()
-                    createMenuViewRefreshTabs(row, categories)
-                }
-            }
-            row.addView(tab)
+    private fun makeCategoryTab(
+        category: String,
+        row: LinearLayout,
+        categories: List<String>
+    ): TextView = TextView(this).apply {
+        text = category
+        textSize = 11f
+        typeface = Typeface.DEFAULT_BOLD
+        setTextColor(Color.WHITE)
+        setPadding(13, 11, 13, 11)
+        setBackgroundColor(if (category == selectedCategory) Color.parseColor("#6A0DAD") else Color.parseColor("#30263D"))
+        setOnClickListener {
+            selectedCategory = category
+            rebuildFeatureList()
+            row.removeAllViews()
+            categories.forEach { item -> row.addView(makeCategoryTab(item, row, categories)) }
         }
     }
 
     private fun rebuildFeatureList() {
         if (!::featureList.isInitialized) return
         featureList.removeAllViews()
-        if (selectedCategory == "STORAGE") {
-            featureList.addView(makeInfoRow("SHADOW STORAGE • ITEM BLUEPRINT"))
-            featureList.addView(makeInfoRow("নিচের তালিকা এখন প্রস্তুতিমূলক তালিকা। Server/World add-on যুক্ত না হওয়া পর্যন্ত কোনো item স্বয়ংক্রিয়ভাবে জমা বা inventory-তে যাবে না।"))
-            storageItems.forEach { item -> featureList.addView(makeStorageItemRow(item)) }
-            return
-        }
-
-        val visible = if (selectedCategory == "SETTINGS") {
-            listOf("Connection settings will be added in the server integration phase.")
+        if (selectedCategory == "HOME") {
+            featureList.addView(makeInfoRow("FLOATING MENU: ACTIVE", true))
+            featureList.addView(makeInfoRow("R BUTTON: DRAG TO MOVE", false))
+            featureList.addView(makeInfoRow("POSITION: SAVED AUTOMATICALLY", false))
+            featureList.addView(makeInfoRow("TAP R BUTTON: OPEN OR CLOSE MENU", false))
+            featureList.addView(makeInfoRow("এই অ্যাপের বর্তমান কার্যকর অংশ হলো Floating Menu, R বাটন সরানো, অবস্থান সংরক্ষণ এবং Menu খোলা/বন্ধ করা।", false))
+            featureList.addView(makeInfoRow("Minecraft-এর Health, Inventory, Items, Flight বা Server Data এই মেনু থেকে নিয়ন্ত্রণ করা হচ্ছে না।", false))
         } else {
-            features.filter { selectedCategory == "HOME" || it.category == selectedCategory }
-                .map { it.name + "||" + it.note }
+            featureList.addView(makeInfoRow("Floating button-এর অবস্থান স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়।", false))
+            featureList.addView(makeInfoRow("Backend health পরীক্ষা ও test request পাঠানোর অপশন মূল অ্যাপের স্ক্রিনে আছে। Test request Minecraft action চালায় না।", false))
+            featureList.addView(makeInfoRow("অন্যের সার্ভারে অনুমতি ছাড়া gameplay পরিবর্তন বা item storage সমর্থিত নয়।", false))
         }
-
-        visible.forEach { item ->
-            if (selectedCategory == "SETTINGS") {
-                featureList.addView(makeInfoRow(item))
-            } else {
-                val parts = item.split("||", limit = 2)
-                featureList.addView(makeFeatureRow(parts[0], parts.getOrElse(1) { "" }))
-            }
-        }
-        if (visible.isEmpty()) featureList.addView(makeInfoRow("এই বিভাগে কোনো ফিচার নেই।"))
     }
 
-    private fun makeStorageItemRow(item: StorageItem): View {
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(14, 12, 14, 12)
-            setBackgroundColor(Color.parseColor("#30263D"))
-        }
-        card.addView(TextView(this).apply {
-            text = item.name
-            textSize = 15f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
-        })
-        card.addView(TextView(this).apply {
-            text = item.enchantments
-            textSize = 11f
-            setTextColor(Color.parseColor("#D7B5FF"))
-            setPadding(0, 5, 0, 3)
-        })
-        card.addView(TextView(this).apply {
-            text = item.note
-            textSize = 10f
-            setTextColor(Color.parseColor("#B9AFC5"))
-        })
-        val params = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        )
-        params.setMargins(0, 0, 0, 8)
-        card.layoutParams = params
-        return card
-    }
-
-    private fun makeFeatureRow(name: String, note: String): View {
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(12, 8, 12, 8)
-            setBackgroundColor(Color.parseColor("#241D30"))
-        }
-        val top = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        val label = TextView(this).apply {
-            text = name
-            textSize = 14f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
-        }
-        top.addView(label, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        val toggle = Switch(this).apply {
-            isChecked = false
-            setOnCheckedChangeListener { button, checked ->
-                if (checked) {
-                    button.isChecked = false
-                    Toast.makeText(this@FloatingMenuService,
-                        "$name: সার্ভার সংযোগ ও বাস্তব ইন্টিগ্রেশন এখনো প্রস্তুত নয়",
-                        Toast.LENGTH_LONG).show()
-                }
-            }
-        }
-        top.addView(toggle)
-        row.addView(top)
-        val description = TextView(this).apply {
-            text = note
-            textSize = 10f
-            setTextColor(Color.parseColor("#B9AFC5"))
-            setPadding(0, 2, 0, 0)
-        }
-        row.addView(description)
-        val params = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        )
-        params.setMargins(0, 0, 0, 7)
-        row.layoutParams = params
-        return row
-    }
-
-    private fun makeInfoRow(message: String): View {
-        return TextView(this).apply {
+    private fun makeInfoRow(message: String, highlighted: Boolean): View =
+        TextView(this).apply {
             text = message
-            textSize = 12f
-            setTextColor(Color.WHITE)
-            setPadding(12, 18, 12, 18)
+            textSize = if (highlighted) 14f else 12f
+            typeface = if (highlighted) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            setTextColor(if (highlighted) Color.parseColor("#D7B5FF") else Color.WHITE)
+            setPadding(12, 14, 12, 14)
+            setBackgroundColor(if (highlighted) Color.parseColor("#30263D") else Color.TRANSPARENT)
         }
-    }
 
     private fun toggleMenu() {
         if (menuVisible) hideMenu() else showMenu()
