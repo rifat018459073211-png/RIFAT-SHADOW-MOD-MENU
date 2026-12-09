@@ -55,7 +55,17 @@ class FloatingMenuService : Service() {
         MenuFeature("Time & Weather", "HOME", "সার্ভার সংযোগের পর তথ্য দেখাবে"),
         MenuFeature("Effect Manager", "PLAYER", "Admin অনুমতি প্রয়োজন"),
         MenuFeature("Quick Commands", "SERVER", "অনুমোদিত কমান্ড בלבד"),
-        MenuFeature("Admin Tools", "SERVER", "Admin অনুমতি প্রয়োজন")
+        MenuFeature("Admin Tools", "SERVER", "Admin অনুমতি প্রয়োজন"),
+        MenuFeature("Resource Pack Manager", "PACKS", "Minecraft Settings থেকে compatible pack নির্বাচন করতে হবে"),
+        MenuFeature("Classic Texture Pack", "PACKS", "ক্লায়েন্টে pack import ও activate করতে হবে"),
+        MenuFeature("HD / Realistic Texture Pack", "PACKS", "ডিভাইস ও Bedrock version অনুযায়ী compatible pack"),
+        MenuFeature("Clear Water / Better Sky Pack", "PACKS", "Resource Pack দিয়ে visual পরিবর্তন"),
+        MenuFeature("Elytra Wing Texture", "PACKS", "শুধু Elytra-এর চেহারা বদলায়; উড়ার ক্ষমতা দেয় না"),
+        MenuFeature("Diamond Armor Set", "GEAR", "Armor item পেতে World inventory বা server permission লাগবে"),
+        MenuFeature("Netherite Armor Set", "GEAR", "Armor item পেতে World inventory বা server permission লাগবে"),
+        MenuFeature("Armor & Elytra Showcase", "GEAR", "Cosmetic preview; inventory-তে item যোগ করে না"),
+        MenuFeature("Elytra Flight", "GEAR", "Elytra item ও স্বাভাবিক gameplay rules প্রয়োজন"),
+        MenuFeature("Flying Mode", "GEAR", "Creative/অনুমোদিত server flight ছাড়া চালু হবে না")
     )
 
     override fun onCreate() {
@@ -172,7 +182,7 @@ class FloatingMenuService : Service() {
             isHorizontalScrollBarEnabled = false
         }
         val categoryRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val categories = listOf("HOME", "PLAYER", "MOVEMENT", "VISUAL", "TELEPORT", "SERVER", "SETTINGS")
+        val categories = listOf("HOME", "PLAYER", "MOVEMENT", "VISUAL", "PACKS", "GEAR", "TELEPORT", "SERVER", "SETTINGS")
         categories.forEach { category ->
             val tab = TextView(this).apply {
                 text = category
