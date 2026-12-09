@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.Typeface
 import android.os.Build
 import android.os.IBinder
 import android.view.Gravity
@@ -15,19 +16,47 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
+import android.widget.Toast
 
 class FloatingMenuService : Service() {
 
     private lateinit var windowManager: WindowManager
     private lateinit var floatingButton: View
     private lateinit var menuView: LinearLayout
+    private lateinit var featureList: LinearLayout
     private var menuVisible = false
+    private var selectedCategory = "HOME"
 
     private var layoutParamsButton: WindowManager.LayoutParams? = null
     private var layoutParamsMenu: WindowManager.LayoutParams? = null
+
+    private data class MenuFeature(val name: String, val category: String, val note: String)
+
+    private val features = listOf(
+        MenuFeature("God Mode", "PLAYER", "নিজস্ব সার্ভারের Admin অনুমতি প্রয়োজন"),
+        MenuFeature("Auto Heal", "PLAYER", "নিজস্ব সার্ভারের অনুমতি প্রয়োজন"),
+        MenuFeature("Player Status", "PLAYER", "সার্ভার সংযোগ প্রয়োজন"),
+        MenuFeature("Speed Mode", "MOVEMENT", "সার্ভার-সমর্থিত Player Effect"),
+        MenuFeature("Flying Mode", "MOVEMENT", "নিজস্ব সার্ভারে অনুমোদিত Flight"),
+        MenuFeature("Jump Boost", "MOVEMENT", "সার্ভার-সমর্থিত Player Effect"),
+        MenuFeature("Safe Teleport", "TELEPORT", "Admin অনুমতি প্রয়োজন"),
+        MenuFeature("Emergency Return", "TELEPORT", "Safe Spawn কনফিগার করতে হবে"),
+        MenuFeature("X-Ray / Debug View", "VISUAL", "Resource Pack বা Debug Support প্রয়োজন"),
+        MenuFeature("Night Vision", "VISUAL", "সার্ভার-সমর্থিত Effect"),
+        MenuFeature("Fullbright", "VISUAL", "ক্লায়েন্ট-সাইড সীমাবদ্ধতা আছে"),
+        MenuFeature("Zoom", "VISUAL", "ক্লায়েন্ট-সাইড বাস্তবায়ন প্রয়োজন"),
+        MenuFeature("Coordinates", "HOME", "সার্ভার সংযোগের পর তথ্য দেখাবে"),
+        MenuFeature("Compass", "HOME", "পরবর্তী ধাপে যুক্ত হবে"),
+        MenuFeature("Time & Weather", "HOME", "সার্ভার সংযোগের পর তথ্য দেখাবে"),
+        MenuFeature("Effect Manager", "PLAYER", "Admin অনুমতি প্রয়োজন"),
+        MenuFeature("Quick Commands", "SERVER", "অনুমোদিত কমান্ড בלבד"),
+        MenuFeature("Admin Tools", "SERVER", "Admin অনুমতি প্রয়োজন")
+    )
 
     override fun onCreate() {
         super.onCreate()
@@ -41,11 +70,13 @@ class FloatingMenuService : Service() {
         val channelId = "rifat_shadow_channel"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(channelId, "Shadow Menu", NotificationManager.IMPORTANCE_LOW)
-            val manager = getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(channel)
+            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
-        val notification: Notification = Notification.Builder(this, channelId)
-            .setContentTitle("RIFAT SHADOW MOD MENU")
+        val notification: Notification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, channelId)
+        } else {
+            Notification.Builder(this)
+        }.setContentTitle("RIFAT SHADOW MOD MENU")
             .setContentText("Floating menu is running")
             .setSmallIcon(android.R.drawable.ic_menu_compass)
             .build()
@@ -56,10 +87,12 @@ class FloatingMenuService : Service() {
         val button = TextView(this).apply {
             text = "R"
             setTextColor(Color.WHITE)
-            textSize = 20f
+            textSize = 21f
+            typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
             setBackgroundColor(Color.parseColor("#6A0DAD"))
-            setPadding(30, 30, 30, 30)
+            setPadding(28, 22, 28, 22)
+            elevation = 12f
         }
 
         val params = WindowManager.LayoutParams(
@@ -67,8 +100,7 @@ class FloatingMenuService : Service() {
             WindowManager.LayoutParams.WRAP_CONTENT,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-            else
-                WindowManager.LayoutParams.TYPE_PHONE,
+            else WindowManager.LayoutParams.TYPE_PHONE,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
         ).apply {
@@ -94,14 +126,13 @@ class FloatingMenuService : Service() {
                 MotionEvent.ACTION_MOVE -> {
                     params.x = initialX + (event.rawX - initialTouchX).toInt()
                     params.y = initialY + (event.rawY - initialTouchY).toInt()
-                    windowManager.updateViewLayout(button, params)
+                    if (button.isAttachedToWindow) windowManager.updateViewLayout(button, params)
                     true
                 }
                 MotionEvent.ACTION_UP -> {
                     SettingsManager.saveFloatingPosition(this@FloatingMenuService, params.x, params.y)
-                    if (Math.abs(event.rawX - initialTouchX) < 10 && Math.abs(event.rawY - initialTouchY) < 10) {
-                        toggleMenu()
-                    }
+                    if (kotlin.math.abs(event.rawX - initialTouchX) < 10 &&
+                        kotlin.math.abs(event.rawY - initialTouchY) < 10) toggleMenu()
                     true
                 }
                 else -> false
@@ -114,62 +145,180 @@ class FloatingMenuService : Service() {
     }
 
     private fun createMenuView() {
-        menuView = LinearLayout(this).apply {
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#1A1A1A"))
-            setPadding(40, 40, 40, 40)
+            setBackgroundColor(Color.parseColor("#17131F"))
+            setPadding(18, 18, 18, 18)
         }
 
         val title = TextView(this).apply {
             text = "RIFAT SHADOW MENU"
-            setTextColor(Color.parseColor("#BB86FC"))
-            textSize = 18f
-            setPadding(0, 0, 0, 20)
+            setTextColor(Color.parseColor("#D7B5FF"))
+            textSize = 19f
+            typeface = Typeface.DEFAULT_BOLD
+            setPadding(4, 4, 4, 6)
         }
-        menuView.addView(title)
+        root.addView(title)
 
-        val zoomSwitch = Switch(this).apply {
-            text = "Zoom"
-            setTextColor(Color.WHITE)
-            isChecked = FeatureManager.isZoomEnabled(this@FloatingMenuService)
-            setOnCheckedChangeListener { _, isChecked ->
-                FeatureManager.setZoomEnabled(this@FloatingMenuService, isChecked)
+        val status = TextView(this).apply {
+            text = "SERVER: NOT CONNECTED  •  FEATURES NOT ACTIVE"
+            setTextColor(Color.parseColor("#FFCC80"))
+            textSize = 10f
+            setPadding(4, 0, 4, 12)
+        }
+        root.addView(status)
+
+        val categoryScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+        }
+        val categoryRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val categories = listOf("HOME", "PLAYER", "MOVEMENT", "VISUAL", "TELEPORT", "SERVER", "SETTINGS")
+        categories.forEach { category ->
+            val tab = TextView(this).apply {
+                text = category
+                textSize = 11f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.WHITE)
+                setPadding(13, 11, 13, 11)
+                setBackgroundColor(if (category == selectedCategory) Color.parseColor("#6A0DAD") else Color.parseColor("#30263D"))
+                setOnClickListener {
+                    selectedCategory = category
+                    rebuildFeatureList()
+                    createMenuViewRefreshTabs(categoryRow, categories)
+                }
             }
+            categoryRow.addView(tab)
         }
-        menuView.addView(zoomSwitch)
+        categoryScroll.addView(categoryRow)
+        root.addView(categoryScroll)
 
-        val fullbrightSwitch = Switch(this).apply {
-            text = "Fullbright"
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+        }
+        featureList = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 10, 0, 8)
+        }
+        scroll.addView(featureList)
+        root.addView(scroll, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        ))
+
+        val close = Button(this).apply {
+            text = "CLOSE MENU"
             setTextColor(Color.WHITE)
-            isChecked = FeatureManager.isFullbrightEnabled(this@FloatingMenuService)
-            setOnCheckedChangeListener { _, isChecked ->
-                FeatureManager.setFullbrightEnabled(this@FloatingMenuService, isChecked)
-            }
-        }
-        menuView.addView(fullbrightSwitch)
-
-        val closeBtn = Button(this).apply {
-            text = "Close Menu"
             setBackgroundColor(Color.parseColor("#6A0DAD"))
-            setTextColor(Color.WHITE)
             setOnClickListener { hideMenu() }
         }
-        menuView.addView(closeBtn)
+        root.addView(close)
 
-        val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.WRAP_CONTENT,
+        menuView = root
+        layoutParamsMenu = WindowManager.LayoutParams(
+            (resources.displayMetrics.widthPixels * 0.88f).toInt(),
+            (resources.displayMetrics.heightPixels * 0.72f).toInt(),
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-            else
-                WindowManager.LayoutParams.TYPE_PHONE,
+            else WindowManager.LayoutParams.TYPE_PHONE,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
-        ).apply {
-            gravity = Gravity.CENTER
+        ).apply { gravity = Gravity.CENTER }
+
+        rebuildFeatureList()
+    }
+
+    private fun createMenuViewRefreshTabs(row: LinearLayout, categories: List<String>) {
+        row.removeAllViews()
+        categories.forEach { category ->
+            val tab = TextView(this).apply {
+                text = category
+                textSize = 11f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.WHITE)
+                setPadding(13, 11, 13, 11)
+                setBackgroundColor(if (category == selectedCategory) Color.parseColor("#6A0DAD") else Color.parseColor("#30263D"))
+                setOnClickListener {
+                    selectedCategory = category
+                    rebuildFeatureList()
+                    createMenuViewRefreshTabs(row, categories)
+                }
+            }
+            row.addView(tab)
+        }
+    }
+
+    private fun rebuildFeatureList() {
+        if (!::featureList.isInitialized) return
+        featureList.removeAllViews()
+        val visible = if (selectedCategory == "SETTINGS") {
+            listOf("Connection settings will be added in the server integration phase.")
+        } else {
+            features.filter { selectedCategory == "HOME" || it.category == selectedCategory }
+                .map { it.name + "||" + it.note }
         }
 
-        layoutParamsMenu = params
+        visible.forEach { item ->
+            if (selectedCategory == "SETTINGS") {
+                featureList.addView(makeInfoRow(item))
+            } else {
+                val parts = item.split("||", limit = 2)
+                featureList.addView(makeFeatureRow(parts[0], parts.getOrElse(1) { "" }))
+            }
+        }
+        if (visible.isEmpty()) featureList.addView(makeInfoRow("এই বিভাগে কোনো ফিচার নেই।"))
+    }
+
+    private fun makeFeatureRow(name: String, note: String): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(12, 8, 12, 8)
+            setBackgroundColor(Color.parseColor("#241D30"))
+        }
+        val top = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val label = TextView(this).apply {
+            text = name
+            textSize = 14f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+        }
+        top.addView(label, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        val toggle = Switch(this).apply {
+            isChecked = false
+            setOnCheckedChangeListener { button, checked ->
+                if (checked) {
+                    button.isChecked = false
+                    Toast.makeText(this@FloatingMenuService,
+                        "$name: সার্ভার সংযোগ ও বাস্তব ইন্টিগ্রেশন এখনো প্রস্তুত নয়",
+                        Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+        top.addView(toggle)
+        row.addView(top)
+        val description = TextView(this).apply {
+            text = note
+            textSize = 10f
+            setTextColor(Color.parseColor("#B9AFC5"))
+            setPadding(0, 2, 0, 0)
+        }
+        row.addView(description)
+        val params = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        params.setMargins(0, 0, 0, 7)
+        row.layoutParams = params
+        return row
+    }
+
+    private fun makeInfoRow(message: String): View {
+        return TextView(this).apply {
+            text = message
+            textSize = 12f
+            setTextColor(Color.WHITE)
+            setPadding(12, 18, 12, 18)
+        }
     }
 
     private fun toggleMenu() {
@@ -191,9 +340,13 @@ class FloatingMenuService : Service() {
     }
 
     override fun onDestroy() {
+        if (::floatingButton.isInitialized && floatingButton.isAttachedToWindow) {
+            windowManager.removeView(floatingButton)
+        }
+        if (::menuView.isInitialized && menuView.isAttachedToWindow) {
+            windowManager.removeView(menuView)
+        }
         super.onDestroy()
-        if (::floatingButton.isInitialized) windowManager.removeView(floatingButton)
-        if (::menuView.isInitialized && menuVisible) windowManager.removeView(menuView)
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
